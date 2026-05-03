@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بريف مشروع موقع ويب</title>
+  <meta name="description" content="نموذج بريف احترافي لمشروع موقع ويب مع توقيع إلكتروني وإرسال PDF وواتساب." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50:  '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          },
+          boxShadow: {
+            soft: '0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.06)',
+            card: '0 4px 24px -8px rgb(15 23 42 / 0.08), 0 2px 6px -2px rgb(15 23 42 / 0.04)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @layer components {
+      .field {
+        @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400
+               focus:outline-none focus:ring-4 focus:ring-brand-100 focus:border-brand-500 transition;
+      }
+      .check-row {
+        @apply flex items-center gap-2.5 py-1.5 px-2 rounded-lg hover:bg-slate-50 transition cursor-pointer text-sm text-slate-700;
+      }
+      .section-card {
+        @apply bg-white rounded-2xl border border-slate-200/70 shadow-card p-6 sm:p-8;
+      }
+      .section-num {
+        @apply inline-flex items-center justify-center w-9 h-9 rounded-xl bg-brand-50 text-brand-700 font-bold text-sm shrink-0;
+      }
+      .section-title {
+        @apply text-lg sm:text-xl font-bold text-slate-900;
+      }
+      .section-sub {
+        @apply text-sm text-slate-500 mt-1;
+      }
+      .label {
+        @apply block text-sm font-semibold text-slate-700 mb-1.5;
+      }
+      .hint {
+        @apply text-xs text-slate-500 mt-1;
+      }
+    }
+  </style>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Tajawal', system-ui, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 100% -10%, #e0e7ff55, transparent 60%),
+        radial-gradient(900px 500px at -10% 10%, #cffafe55, transparent 60%),
+        #f8fafc;
+      color: #0f172a;
+    }
+
+    textarea.field { resize: vertical; min-height: 90px; }
+
+    .checkbox {
+      appearance: none;
+      width: 1.15rem; height: 1.15rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      display: inline-grid; place-content: center;
+      cursor: pointer;
+      transition: all .15s ease;
+      flex-shrink: 0;
+    }
+    .checkbox:checked {
+      background: #4f46e5;
+      border-color: #4f46e5;
+    }
+    .checkbox:checked::after {
+      content: "";
+      width: 0.65rem; height: 0.65rem;
+      background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>") center/contain no-repeat;
+    }
+    .checkbox:focus { outline: none; box-shadow: 0 0 0 4px #e0e7ff; }
+
+    .radio {
+      appearance: none;
+      width: 1.15rem; height: 1.15rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9999px;
+      background: #fff;
+      cursor: pointer;
+      transition: all .15s ease;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .radio:checked { border-color: #4f46e5; }
+    .radio:checked::after {
+      content: ""; position: absolute; inset: 3px;
+      background: #4f46e5; border-radius: 9999px;
+    }
+    .radio:focus { outline: none; box-shadow: 0 0 0 4px #e0e7ff; }
+
+    .sig-canvas {
+      width: 100%;
+      height: 180px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 14px;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 23px, #f1f5f9 23px 24px),
+        #fff;
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    .toast {
+      animation: slideUp .25s ease-out both;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print / PDF styles */
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .section-card {
+        box-shadow: none !important;
+        border-color: #e2e8f0 !important;
+        page-break-inside: avoid;
+      }
+      .page-break { page-break-before: always; }
+    }
+    /* Applied via JS while generating PDF */
+    .printing .no-print { display: none !important; }
+    .printing { background: #fff !important; }
+    .printing .section-card {
+      box-shadow: none !important;
+      border: 1px solid #e2e8f0 !important;
+      page-break-inside: avoid;
+    }
+    .printing .page-break { page-break-before: always; }
+  </style>
+</head>
+
+<body class="min-h-screen pb-32">
+
+  <!-- ============== Header / Hero ============== -->
+  <header class="relative overflow-hidden">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-8">
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-400 grid place-content-center shadow-card">
+            <i data-lucide="file-text" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-brand-700 tracking-wide uppercase">Project Brief</p>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">بريف مشروع موقع ويب</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 text-xs sm:text-sm">
+          <div class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 shadow-soft">
+            <span class="text-slate-500">رقم البريف:</span>
+            <span id="briefNumber" class="font-bold text-slate-800 mx-1">—</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 shadow-soft">
+            <span class="text-slate-500">التاريخ:</span>
+            <span id="briefDate" class="font-bold text-slate-800 mx-1">—</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-6 text-slate-600 text-sm sm:text-base max-w-2xl leading-relaxed">
+        املأ الحقول التالية بدقة. كلما كانت الإجابات أوضح، كلما كان عرض السعر والجدول الزمني أدق.
+        يمكنك في النهاية تنزيل البريف PDF أو إرساله مباشرة عبر واتساب.
+      </p>
+    </div>
+  </header>
+
+  <!-- ============== Brief Document ============== -->
+  <main id="briefDoc" class="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
+
+    <!-- ------ Basic Info Card ------ -->
+    <section class="section-card">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">i</div>
+        <div>
+          <h2 class="section-title">البيانات الأساسية</h2>
+          <p class="section-sub">من نتعامل معه وكيف نتواصل.</p>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label" for="projectName">اسم المشروع</label>
+          <input id="projectName" name="projectName" type="text" class="field" placeholder="مثال: متجر أناقة" />
+        </div>
+        <div>
+          <label class="label" for="companyName">اسم الشركة / الجهة</label>
+          <input id="companyName" name="companyName" type="text" class="field" placeholder="مثال: مؤسسة النور" />
+        </div>
+        <div>
+          <label class="label" for="contactPerson">الشخص المسؤول عن التواصل</label>
+          <input id="contactPerson" name="contactPerson" type="text" class="field" placeholder="الاسم الكامل" />
+        </div>
+        <div>
+          <label class="label" for="contactEmail">البريد الإلكتروني</label>
+          <input id="contactEmail" name="contactEmail" type="email" class="field" placeholder="name@example.com" />
+        </div>
+        <div>
+          <label class="label" for="contactPhone">الهاتف</label>
+          <input id="contactPhone" name="contactPhone" type="tel" class="field" placeholder="+966 5x xxx xxxx" />
+        </div>
+        <div>
+          <label class="label" for="contactWhatsapp">واتساب</label>
+          <input id="contactWhatsapp" name="contactWhatsapp" type="tel" class="field" placeholder="+966 5x xxx xxxx" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ------ Section 1: Goal ------ -->
+    <section class="section-card">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">1</div>
+        <div>
+          <h2 class="section-title">الهدف من الموقع</h2>
+          <p class="section-sub">ما الذي تريد تحقيقه بالموقع؟ يمكنك اختيار أكثر من خيار.</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-1">
+        <label class="check-row"><input type="checkbox" class="checkbox" name="goal" value="عرض خدمات/منتجات"> عرض خدمات/منتجات</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="goal" value="جلب استفسارات/عملاء محتملين"> جلب استفسارات / عملاء محتملين</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="goal" value="حجز مواعيد"> حجز مواعيد</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="goal" value="بيع أونلاين (متجر)"> بيع أونلاين (متجر)</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="goal" value="نشر مقالات/أخبار"> نشر مقالات / أخبار</label>
+      </div>
+
+      <div class="mt-4">
+        <label class="label" for="goalOther">أهداف أخرى</label>
+        <input id="goalOther" type="text" class="field" placeholder="اذكر أي هدف إضافي..." />
+      </div>
+    </section>
+
+    <!-- ------ Section 2: Audience ------ -->
+    <section class="section-card">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">2</div>
+        <div>
+          <h2 class="section-title">الجمهور المستهدف</h2>
+          <p class="section-sub">كل ما تعرفه عن جمهورك يساعدنا في صناعة موقع يخاطبهم.</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="label" for="audienceWho">من هم زوار الموقع الأساسيون؟</label>
+          <textarea id="audienceWho" class="field" placeholder="الفئة العمرية، الاهتمامات، نوع العملاء..."></textarea>
+        </div>
+        <div>
+          <label class="label" for="audienceWhere">في أي مدن / دول يتركزون؟</label>
+          <textarea id="audienceWhere" class="field" placeholder="مثال: الرياض، جدة، دول الخليج..."></textarea>
+        </div>
+        <div>
+          <label class="label" for="audienceQuestion">ما أهم سؤال يريدون إجابته عند دخول الموقع؟</label>
+          <textarea id="audienceQuestion" class="field" placeholder="مثال: كم يكلف؟ كيف أحجز؟ ماذا تقدمون بالضبط؟..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------ Section 3: Pages ------ -->
+    <section class="section-card">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">3</div>
+        <div>
+          <h2 class="section-title">الصفحات المطلوبة</h2>
+          <p class="section-sub">حدّد الصفحات التي يحتاجها الموقع.</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-1">
+        <label class="check-row"><input type="checkbox" class="checkbox" name="pages" value="الرئيسية"> الرئيسية</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="pages" value="من نحن"> من نحن</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="pages" value="الخدمات/المنتجات"> الخدمات / المنتجات</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="pages" value="معرض أعمال / مشاريع"> معرض أعمال / مشاريع</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="pages" value="آراء العملاء"> آراء العملاء</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="pages" value="الأسعار"> الأسعار (إن وجدت)</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="pages" value="المدونة/المقالات"> المدونة / المقالات</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="pages" value="تواصل معنا"> تواصل معنا</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="pages" value="سياسة الخصوصية"> سياسة الخصوصية</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="pages" value="الشروط والأحكام"> الشروط والأحكام</label>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 mt-4">
+        <div>
+          <label class="label" for="servicesCount">عدد أقسام الخدمات/المنتجات تقريباً</label>
+          <input id="servicesCount" type="number" min="0" class="field" placeholder="مثال: 6" />
+        </div>
+        <div>
+          <label class="label" for="pagesOther">صفحات أخرى</label>
+          <input id="pagesOther" type="text" class="field" placeholder="اذكر أي صفحات إضافية..." />
+        </div>
+      </div>
+    </section>
+
+    <!-- ------ Section 4: Functions ------ -->
+    <section class="section-card">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">4</div>
+        <div>
+          <h2 class="section-title">الوظائف والتكاملات</h2>
+          <p class="section-sub">المزايا الديناميكية والربط مع خدمات خارجية.</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-1">
+        <label class="check-row"><input type="checkbox" class="checkbox" name="features" value="نموذج تواصل"> نموذج تواصل</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="features" value="واتساب مباشر"> زر واتساب مباشر</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="features" value="خريطة Google"> خريطة Google</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="features" value="موقع متعدد اللغات"> موقع متعدد اللغات</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="features" value="نظام حجز"> نظام حجز</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="features" value="دفع إلكتروني"> دفع إلكتروني</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="features" value="تسجيل دخول / حسابات مستخدمين"> تسجيل دخول / حسابات مستخدمين</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="features" value="لوحة تحكم لإدارة المحتوى"> لوحة تحكم لإدارة المحتوى</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" name="features" value="تحليلات (Analytics / Pixel)"> تحليلات (Analytics / Pixel)</label>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 mt-4">
+        <div>
+          <label class="label" for="formEmail">بريد استقبال نموذج التواصل</label>
+          <input id="formEmail" type="email" class="field" placeholder="contact@example.com" />
+        </div>
+        <div>
+          <label class="label" for="languages">اللغات المطلوبة</label>
+          <input id="languages" type="text" class="field" placeholder="مثال: عربي، إنجليزي، تركي" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="featuresOther">وظائف أخرى</label>
+          <input id="featuresOther" type="text" class="field" placeholder="اذكر أي وظائف إضافية..." />
+        </div>
+      </div>
+    </section>
+
+    <!-- ------ Section 5: Identity ------ -->
+    <section class="section-card">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">5</div>
+        <div>
+          <h2 class="section-title">الهوية والتصميم</h2>
+          <p class="section-sub">شكل الموقع وروح علامتك.</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label class="label">هل يوجد شعار؟</label>
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="check-row gap-2"><input type="radio" class="radio" name="hasLogo" value="نعم"> نعم</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="hasLogo" value="لا"> لا</label>
+            <label for="logoFile" class="no-print inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm text-slate-700 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>إرفاق ملف الشعار</span>
+            </label>
+            <input id="logoFile" type="file" accept="image/*" class="hidden" />
+            <span id="logoFileName" class="text-xs text-slate-500"></span>
+          </div>
+        </div>
+        <div>
+          <label class="label" for="brandColors">الألوان المفضلة (أكواد إن وجدت)</label>
+          <input id="brandColors" type="text" class="field" placeholder="#0F172A، #4F46E5..." />
+        </div>
+        <div>
+          <label class="label" for="referenceLinks">روابط لمواقع تعجبك (مرجع فقط)</label>
+          <input id="referenceLinks" type="text" class="field" placeholder="https://..., https://..." />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label">نبرة الموقع</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="check-row gap-2"><input type="radio" class="radio" name="tone" value="رسمي"> رسمي</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="tone" value="عصري"> عصري</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="tone" value="بسيط"> بسيط</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="tone" value="فاخر"> فاخر</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="tone" value="ودود"> ودود</label>
+          </div>
+          <div class="mt-3">
+            <label class="label" for="toneOther">نبرة أخرى</label>
+            <input id="toneOther" type="text" class="field" placeholder="اذكر النبرة المفضلة..." />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------ Section 6: Content ------ -->
+    <section class="section-card">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">6</div>
+        <div>
+          <h2 class="section-title">المحتوى والوسائط</h2>
+          <p class="section-sub">من المسؤول عن النصوص والصور؟</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label">من يجهّز النصوص؟</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="check-row gap-2"><input type="radio" class="radio" name="textOwner" value="العميل"> العميل</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="textOwner" value="المطوّر"> المطوّر (بحدود متفق عليها)</label>
+          </div>
+        </div>
+        <div>
+          <label class="label">الصور / الفيديو</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="check-row gap-2"><input type="radio" class="radio" name="mediaOwner" value="من العميل"> من العميل</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="mediaOwner" value="من مكتبة مرخصة"> من مكتبة مرخصة</label>
+          </div>
+        </div>
+        <div>
+          <label class="label">هل يوجد محتوى جاهز الآن؟</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="check-row gap-2"><input type="radio" class="radio" name="contentReady" value="نعم"> نعم</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="contentReady" value="لا"> لا</label>
+          </div>
+        </div>
+        <div>
+          <label class="label" for="contentDeadline">موعد تسليم المحتوى</label>
+          <input id="contentDeadline" type="date" class="field" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ------ Section 7: Hosting ------ -->
+    <section class="section-card">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">7</div>
+        <div>
+          <h2 class="section-title">النطاق والاستضافة</h2>
+          <p class="section-sub">عنوان الموقع ومكان تشغيله.</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label" for="domain">الدومين (إن وجد)</label>
+          <input id="domain" type="text" class="field" placeholder="example.com" />
+        </div>
+        <div>
+          <label class="label">هل توجد استضافة؟</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="check-row gap-2"><input type="radio" class="radio" name="hasHosting" value="نعم"> نعم</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="hasHosting" value="لا"> لا</label>
+          </div>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="hostingPref">تفضيلات الاستضافة</label>
+          <input id="hostingPref" type="text" class="field" placeholder="مثال: Hostinger، AWS، اختر المناسب..." />
+        </div>
+        <div>
+          <label class="label">بريد شركات على الدومين</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="check-row gap-2"><input type="radio" class="radio" name="businessEmail" value="نعم"> نعم</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="businessEmail" value="لا"> لا</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------ Section 8: SEO ------ -->
+    <section class="section-card">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">8</div>
+        <div>
+          <h2 class="section-title">SEO والامتثال</h2>
+          <p class="section-sub">الظهور في محركات البحث والجوانب القانونية.</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="label" for="keywords">كلمات مفتاحية مهمة لنشاطك</label>
+          <textarea id="keywords" class="field" placeholder="افصل بينها بفاصلة..."></textarea>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="label">صفحات قانونية (خصوصية / شروط)</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="check-row gap-2"><input type="radio" class="radio" name="legalPages" value="نعم"> نعم</label>
+              <label class="check-row gap-2"><input type="radio" class="radio" name="legalPages" value="لا"> لا</label>
+            </div>
+          </div>
+          <div>
+            <label class="label">تتعامل بيانات حساسة (مدفوعات/صحة)</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="check-row gap-2"><input type="radio" class="radio" name="sensitiveData" value="نعم"> نعم</label>
+              <label class="check-row gap-2"><input type="radio" class="radio" name="sensitiveData" value="لا"> لا</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------ Section 9: Schedule ------ -->
+    <section class="section-card">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">9</div>
+        <div>
+          <h2 class="section-title">الجدول والميزانية</h2>
+          <p class="section-sub">المواعيد والإطار المالي التقريبي.</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label" for="launchDate">تاريخ الإطلاق المطلوب</label>
+          <input id="launchDate" type="date" class="field" />
+        </div>
+        <div>
+          <label class="label">هل الموعد صارم؟</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="check-row gap-2"><input type="radio" class="radio" name="strictDate" value="صارم"> صارم</label>
+            <label class="check-row gap-2"><input type="radio" class="radio" name="strictDate" value="مرن"> مرن</label>
+          </div>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="budget">نطاق الميزانية التقريبي (اختياري)</label>
+          <input id="budget" type="text" class="field" placeholder="مثال: 5,000 - 10,000 ر.س" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ------ Section 10: Approvals & Signatures ------ -->
+    <section class="section-card page-break">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="section-num">10</div>
+        <div>
+          <h2 class="section-title">الإقرار والتوقيع الإلكتروني</h2>
+          <p class="section-sub">توقيع الطرفين على البريف.</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-amber-50 border border-amber-200/70 p-4 mb-6 text-sm text-amber-900 leading-relaxed">
+        أُقرّ بأن المعلومات المقدّمة أعلاه صحيحة قدر الإمكان، وأفهم أن أي تغيير جوهري في النطاق
+        بعد الاتفاق قد يؤثر على السعر أو الموعد الزمني للمشروع.
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Client Signature -->
+        <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/50">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="user" class="w-4 h-4 text-brand-600"></i>
+              <h3 class="font-bold text-slate-800">توقيع العميل</h3>
+            </div>
+            <button type="button" data-clear="sigClient" class="no-print text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 transition flex items-center gap-1">
+              <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+              مسح
+            </button>
+          </div>
+          <canvas id="sigClient" class="sig-canvas"></canvas>
+          <div class="grid grid-cols-2 gap-3 mt-3">
+            <div>
+              <label class="label" for="clientSigName">الاسم</label>
+              <input id="clientSigName" type="text" class="field" placeholder="الاسم الكامل" />
+            </div>
+            <div>
+              <label class="label" for="clientSigDate">التاريخ</label>
+              <input id="clientSigDate" type="date" class="field" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Developer Signature -->
+        <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/50">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="briefcase" class="w-4 h-4 text-brand-600"></i>
+              <h3 class="font-bold text-slate-800">توقيع المنفّذ</h3>
+            </div>
+            <button type="button" data-clear="sigDev" class="no-print text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 transition flex items-center gap-1">
+              <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+              مسح
+            </button>
+          </div>
+          <canvas id="sigDev" class="sig-canvas"></canvas>
+          <div class="grid grid-cols-2 gap-3 mt-3">
+            <div>
+              <label class="label" for="devSigName">الاسم</label>
+              <input id="devSigName" type="text" class="field" placeholder="الاسم الكامل" />
+            </div>
+            <div>
+              <label class="label" for="devSigDate">التاريخ</label>
+              <input id="devSigDate" type="date" class="field" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer note inside doc -->
+    <div class="text-center text-xs text-slate-400 pt-2 pb-4">
+      تم إنشاء هذا البريف لأغراض الاتفاق على نطاق العمل. يحتفظ كل طرف بنسخة موقّعة.
+    </div>
+
+  </main>
+
+  <!-- ============== Sticky Action Bar ============== -->
+  <div class="no-print fixed bottom-0 inset-x-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-4">
+      <div class="bg-white/90 backdrop-blur border border-slate-200 shadow-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs text-slate-500 px-2 hidden sm:block">
+          سيتم تنزيل الـ PDF تلقائياً وفتح محادثة واتساب جاهزة لإرفاق الملف بضغطة واحدة.
+        </div>
+        <div class="flex flex-wrap items-center gap-2 ms-auto">
+          <button id="btnPrint" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-sm text-slate-700 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>طباعة</span>
+          </button>
+          <button id="btnPdf" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm text-white transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>تنزيل PDF</span>
+          </button>
+          <button id="btnWhatsapp" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm text-white transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>واتساب</span>
+          </button>
+          <button id="btnBoth" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-sm text-white font-semibold transition shadow-card">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>PDF + واتساب</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toastWrap" class="no-print fixed top-4 inset-x-0 z-50 flex flex-col items-center gap-2 px-4 pointer-events-none"></div>
+
+  <!-- ============== JavaScript ============== -->
+  <script>
+    // -------- Helpers --------
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    const WHATSAPP_NUMBER = '966548599988';
+
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function formatDate(d){
+      return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())}`;
+    }
+    function todayISO(){
+      const d = new Date();
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+
+    // -------- Header: brief number & date --------
+    (function initHeader(){
+      const now = new Date();
+      const num = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+      $('#briefNumber').textContent = `#${num}`;
+      $('#briefDate').textContent = formatDate(now);
+
+      // Default signature dates to today
+      $('#clientSigDate').value = todayISO();
+      $('#devSigDate').value = todayISO();
+    })();
+
+    // -------- Lucide icons --------
+    if (window.lucide) lucide.createIcons();
+
+    // -------- Logo file name display --------
+    $('#logoFile')?.addEventListener('change', (e)=>{
+      const file = e.target.files?.[0];
+      $('#logoFileName').textContent = file ? file.name : '';
+    });
+
+    // -------- Toast --------
+    function toast(msg, type='success'){
+      const colors = {
+        success: 'bg-emerald-600',
+        info:    'bg-slate-900',
+        warn:    'bg-amber-500',
+        error:   'bg-rose-600',
+      };
+      const el = document.createElement('div');
+      el.className = `toast pointer-events-auto px-4 py-2.5 rounded-xl text-white text-sm shadow-card ${colors[type]||colors.info}`;
+      el.textContent = msg;
+      $('#toastWrap').appendChild(el);
+      setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; }, 2400);
+      setTimeout(()=>{ el.remove(); }, 2800);
+    }
+
+    // -------- Signature pads --------
+    const pads = {};
+    function initPad(canvasId){
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+
+      function resize(){
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        const data = pads[canvasId]?.toData();
+        canvas.width = canvas.offsetWidth * ratio;
+        canvas.height = canvas.offsetHeight * ratio;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(ratio, ratio);
+        if (pads[canvasId]) {
+          pads[canvasId].clear();
+          if (data && data.length) pads[canvasId].fromData(data);
+        }
+      }
+
+      const pad = new SignaturePad(canvas, {
+        backgroundColor: 'rgba(0,0,0,0)',
+        penColor: '#0f172a',
+        minWidth: 0.8,
+        maxWidth: 2.2,
+      });
+      pads[canvasId] = pad;
+      // Initial size
+      requestAnimationFrame(resize);
+      window.addEventListener('resize', resize);
+    }
+
+    initPad('sigClient');
+    initPad('sigDev');
+
+    // Clear buttons
+    $$('[data-clear]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id = btn.getAttribute('data-clear');
+        pads[id]?.clear();
+      });
+    });
+
+    // -------- Collect form data --------
+    function collectChecked(name){
+      return $$(`input[name="${name}"]:checked`).map(i => i.value);
+    }
+    function collectRadio(name){
+      return $(`input[name="${name}"]:checked`)?.value || '';
+    }
+    function val(id){ return $(`#${id}`)?.value?.trim() || ''; }
+
+    function getFormData(){
+      return {
+        projectName:    val('projectName'),
+        companyName:    val('companyName'),
+        contactPerson:  val('contactPerson'),
+        contactEmail:   val('contactEmail'),
+        contactPhone:   val('contactPhone'),
+        contactWhatsapp:val('contactWhatsapp'),
+
+        goals:          collectChecked('goal'),
+        goalOther:      val('goalOther'),
+
+        audienceWho:      val('audienceWho'),
+        audienceWhere:    val('audienceWhere'),
+        audienceQuestion: val('audienceQuestion'),
+
+        pages:          collectChecked('pages'),
+        servicesCount:  val('servicesCount'),
+        pagesOther:     val('pagesOther'),
+
+        features:       collectChecked('features'),
+        formEmail:      val('formEmail'),
+        languages:      val('languages'),
+        featuresOther:  val('featuresOther'),
+
+        hasLogo:        collectRadio('hasLogo'),
+        brandColors:    val('brandColors'),
+        referenceLinks: val('referenceLinks'),
+        tone:           collectRadio('tone'),
+        toneOther:      val('toneOther'),
+
+        textOwner:      collectRadio('textOwner'),
+        mediaOwner:     collectRadio('mediaOwner'),
+        contentReady:   collectRadio('contentReady'),
+        contentDeadline:val('contentDeadline'),
+
+        domain:         val('domain'),
+        hasHosting:     collectRadio('hasHosting'),
+        hostingPref:    val('hostingPref'),
+        businessEmail:  collectRadio('businessEmail'),
+
+        keywords:       val('keywords'),
+        legalPages:     collectRadio('legalPages'),
+        sensitiveData:  collectRadio('sensitiveData'),
+
+        launchDate:     val('launchDate'),
+        strictDate:     collectRadio('strictDate'),
+        budget:         val('budget'),
+
+        clientSigName:  val('clientSigName'),
+        clientSigDate:  val('clientSigDate'),
+        devSigName:     val('devSigName'),
+        devSigDate:     val('devSigDate'),
+
+        briefNumber:    $('#briefNumber').textContent.trim(),
+        briefDate:      $('#briefDate').textContent.trim(),
+      };
+    }
+
+    function validateMin(){
+      const d = getFormData();
+      if (!d.projectName && !d.companyName){
+        toast('فضلاً أدخل اسم المشروع أو الشركة على الأقل', 'warn');
+        $('#projectName').focus();
+        return false;
+      }
+      return true;
+    }
+
+    // -------- WhatsApp message builder --------
+    function buildWhatsAppMessage(d){
+      const list = (arr) => arr && arr.length ? arr.join('، ') : '—';
+      const v = (s) => s && s.length ? s : '—';
+
+      const lines = [];
+      lines.push('*بريف مشروع موقع ويب*');
+      lines.push(`رقم: ${d.briefNumber}  |  ${d.briefDate}`);
+      lines.push('━━━━━━━━━━━━━━━');
+      lines.push('*البيانات الأساسية*');
+      lines.push(`• المشروع: ${v(d.projectName)}`);
+      lines.push(`• الجهة: ${v(d.companyName)}`);
+      lines.push(`• المسؤول: ${v(d.contactPerson)}`);
+      lines.push(`• البريد: ${v(d.contactEmail)}`);
+      lines.push(`• الهاتف: ${v(d.contactPhone)}`);
+      lines.push(`• واتساب: ${v(d.contactWhatsapp)}`);
+      lines.push('━━━━━━━━━━━━━━━');
+      lines.push('*الهدف*');
+      lines.push(`${list(d.goals)}${d.goalOther ? ' + ' + d.goalOther : ''}`);
+      lines.push('');
+      lines.push('*الجمهور*');
+      lines.push(`• من: ${v(d.audienceWho)}`);
+      lines.push(`• أين: ${v(d.audienceWhere)}`);
+      lines.push(`• أهم سؤال: ${v(d.audienceQuestion)}`);
+      lines.push('');
+      lines.push('*الصفحات*');
+      lines.push(list(d.pages) + (d.pagesOther ? ' + ' + d.pagesOther : ''));
+      if (d.servicesCount) lines.push(`• أقسام الخدمات: ${d.servicesCount}`);
+      lines.push('');
+      lines.push('*الوظائف*');
+      lines.push(list(d.features) + (d.featuresOther ? ' + ' + d.featuresOther : ''));
+      if (d.languages) lines.push(`• اللغات: ${d.languages}`);
+      if (d.formEmail) lines.push(`• بريد النموذج: ${d.formEmail}`);
+      lines.push('');
+      lines.push('*الهوية*');
+      lines.push(`• شعار: ${v(d.hasLogo)}  |  ألوان: ${v(d.brandColors)}`);
+      lines.push(`• مراجع: ${v(d.referenceLinks)}`);
+      lines.push(`• النبرة: ${v(d.tone)}${d.toneOther ? ' / ' + d.toneOther : ''}`);
+      lines.push('');
+      lines.push('*المحتوى*');
+      lines.push(`• النصوص: ${v(d.textOwner)}  |  الوسائط: ${v(d.mediaOwner)}`);
+      lines.push(`• جاهز: ${v(d.contentReady)}  |  موعد التسليم: ${v(d.contentDeadline)}`);
+      lines.push('');
+      lines.push('*النطاق والاستضافة*');
+      lines.push(`• دومين: ${v(d.domain)}  |  استضافة: ${v(d.hasHosting)}`);
+      lines.push(`• تفضيلات: ${v(d.hostingPref)}  |  بريد شركات: ${v(d.businessEmail)}`);
+      lines.push('');
+      lines.push('*SEO والامتثال*');
+      lines.push(`• كلمات: ${v(d.keywords)}`);
+      lines.push(`• صفحات قانونية: ${v(d.legalPages)}  |  بيانات حساسة: ${v(d.sensitiveData)}`);
+      lines.push('');
+      lines.push('*الجدول والميزانية*');
+      lines.push(`• الإطلاق: ${v(d.launchDate)}  |  الموعد: ${v(d.strictDate)}`);
+      lines.push(`• الميزانية: ${v(d.budget)}`);
+      lines.push('━━━━━━━━━━━━━━━');
+      if (d.clientSigName || d.devSigName){
+        lines.push('*التوقيعات*');
+        if (d.clientSigName) lines.push(`• العميل: ${d.clientSigName}  (${v(d.clientSigDate)})`);
+        if (d.devSigName)    lines.push(`• المنفّذ: ${d.devSigName}  (${v(d.devSigDate)})`);
+        lines.push('');
+      }
+      lines.push('سيتم إرفاق ملف PDF للبريف بالكامل.');
+      return lines.join('\n');
+    }
+
+    function openWhatsApp(){
+      if (!validateMin()) return;
+      const msg = buildWhatsAppMessage(getFormData());
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener');
+      toast('تم فتح محادثة واتساب', 'success');
+    }
+
+    // -------- PDF generation --------
+    function safeFileName(name){
+      return (name || 'project').replace(/[\\/:*?"<>|]/g, '').slice(0, 40);
+    }
+
+    async function generatePDF(){
+      if (!validateMin()) return Promise.reject('validation');
+      const d = getFormData();
+      const dateStr = d.briefDate.replace(/\//g,'-');
+      const filename = `Brief-${safeFileName(d.projectName || d.companyName)}-${dateStr}.pdf`;
+
+      // Apply printing class to clean up UI for snapshot
+      document.body.classList.add('printing');
+      const target = document.getElementById('briefDoc');
+
+      const opt = {
+        margin:       [10, 10, 12, 10],
+        filename,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: target.scrollWidth },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak:    { mode: ['css', 'legacy'], avoid: ['.section-card'] }
+      };
+
+      try {
+        toast('جارٍ إنشاء ملف PDF...', 'info');
+        await html2pdf().set(opt).from(target).save();
+        toast('تم تنزيل ملف PDF بنجاح', 'success');
+      } catch(err){
+        console.error(err);
+        toast('تعذّر إنشاء PDF، حاول مجدداً', 'error');
+      } finally {
+        document.body.classList.remove('printing');
+      }
+    }
+
+    // -------- Both: PDF + WhatsApp --------
+    async function pdfAndWhatsApp(){
+      if (!validateMin()) return;
+      try {
+        await generatePDF();
+        // Small delay to avoid popup blocker after the file dialog
+        setTimeout(() => {
+          const msg = buildWhatsAppMessage(getFormData()) +
+            '\n\n📎 تم تنزيل ملف PDF على جهازي. يمكنني إرفاقه هنا الآن.';
+          const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+          window.open(url, '_blank', 'noopener');
+        }, 800);
+      } catch(_) {}
+    }
+
+    // -------- Wire up buttons --------
+    $('#btnPdf').addEventListener('click', generatePDF);
+    $('#btnWhatsapp').addEventListener('click', openWhatsApp);
+    $('#btnBoth').addEventListener('click', pdfAndWhatsApp);
+    $('#btnPrint').addEventListener('click', ()=> window.print());
+  </script>
+</body>
+</html>
