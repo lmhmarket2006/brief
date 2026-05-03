@@ -1,0 +1,7 @@
+# إعدادات Railway — https://docs.railway.com/reference/config-as-code
+[build]
+builder = "nixpacks"
+
+[deploy]
+healthcheckPath = "/"
+healthcheckTimeout = 30
