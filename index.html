@@ -39,7 +39,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 
   <style type="text/tailwindcss">
     @layer components {
@@ -628,9 +628,9 @@
   </main>
 
   <!-- ============== Sticky Action Bar ============== -->
-  <div class="no-print fixed bottom-0 inset-x-0 z-40">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-4">
-      <div class="bg-white/90 backdrop-blur border border-slate-200 shadow-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+  <div class="no-print fixed bottom-0 inset-x-0 z-[200] pointer-events-none">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-4 pointer-events-auto">
+      <div class="bg-white/90 backdrop-blur border border-slate-200 shadow-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 pointer-events-auto">
         <div class="text-xs text-slate-500 px-2 hidden sm:block">
           سيتم تنزيل الـ PDF تلقائياً وفتح محادثة واتساب جاهزة لإرفاق الملف بضغطة واحدة.
         </div>
@@ -689,7 +689,9 @@
     })();
 
     // -------- Lucide icons --------
-    if (window.lucide) lucide.createIcons();
+    try {
+      if (window.lucide) lucide.createIcons();
+    } catch (e) { console.warn('lucide icons:', e); }
 
     // -------- Logo file name display --------
     $('#logoFile')?.addEventListener('change', (e)=>{
@@ -744,8 +746,17 @@
       window.addEventListener('resize', resize);
     }
 
-    initPad('sigClient');
-    initPad('sigDev');
+    // لا نوقف باقي الصفحة إذا فشل تحميل مكتبة التوقيع (حظر CDN، إلخ)
+    try {
+      if (typeof SignaturePad === 'undefined') {
+        console.warn('SignaturePad غير محمّل — التوقيع معطّل لكن الأزرار تعمل.');
+      } else {
+        initPad('sigClient');
+        initPad('sigDev');
+      }
+    } catch (e) {
+      console.error('SignaturePad init:', e);
+    }
 
     // Clear buttons
     $$('[data-clear]').forEach(btn=>{
@@ -902,8 +913,13 @@
       if (!validateMin()) return;
       const msg = buildWhatsAppMessage(getFormData());
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank', 'noopener');
-      toast('تم فتح محادثة واتساب', 'success');
+      const w = window.open(url, '_blank', 'noopener');
+      if (w) {
+        toast('تم فتح محادثة واتساب', 'success');
+      } else {
+        toast('تم حظر النافذة المنبثقة — سيتم فتح واتساب في نفس الصفحة', 'warn');
+        window.location.href = url;
+      }
     }
 
     // -------- PDF generation --------
@@ -913,6 +929,10 @@
 
     async function generatePDF(){
       if (!validateMin()) return Promise.reject('validation');
+      if (typeof html2pdf === 'undefined') {
+        toast('تعذّر تحميل مكتبة PDF. تحقق من الاتصال أو عطّل حظر السكربتات.', 'error');
+        return Promise.reject('no-html2pdf');
+      }
       const d = getFormData();
       const dateStr = d.briefDate.replace(/\//g,'-');
       const filename = `Brief-${safeFileName(d.projectName || d.companyName)}-${dateStr}.pdf`;
@@ -952,16 +972,25 @@
           const msg = buildWhatsAppMessage(getFormData()) +
             '\n\n📎 تم تنزيل ملف PDF على جهازي. يمكنني إرفاقه هنا الآن.';
           const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-          window.open(url, '_blank', 'noopener');
+          const w = window.open(url, '_blank', 'noopener');
+          if (!w) window.location.href = url;
         }, 800);
       } catch(_) {}
     }
 
-    // -------- Wire up buttons --------
-    $('#btnPdf').addEventListener('click', generatePDF);
-    $('#btnWhatsapp').addEventListener('click', openWhatsApp);
-    $('#btnBoth').addEventListener('click', pdfAndWhatsApp);
-    $('#btnPrint').addEventListener('click', ()=> window.print());
+    // -------- Wire up buttons (document.getElementById لتجنب أي تعارض مع $ من إضافات المتصفح) --------
+    function wireToolbar() {
+      const bind = (id, handler) => {
+        const el = document.getElementById(id);
+        if (!el) { console.error('زر مفقود:', id); return; }
+        el.addEventListener('click', handler);
+      };
+      bind('btnPdf', () => { void generatePDF(); });
+      bind('btnWhatsapp', openWhatsApp);
+      bind('btnBoth', () => { void pdfAndWhatsApp(); });
+      bind('btnPrint', () => { window.print(); });
+    }
+    wireToolbar();
   </script>
 </body>
 </html>
