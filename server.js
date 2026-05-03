@@ -69,5 +69,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server listening on http://0.0.0.0:${PORT}`);
+  // سطر واضح في Deploy Logs على Railway للتمييز عن أي رسائل أخرى (مثل Caddy)
+  console.log(`[brief] Node server ready → http://0.0.0.0:${PORT} (PID ${process.pid})`);
 });
